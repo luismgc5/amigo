@@ -1,34 +1,85 @@
-// El principal objetivo de este desafío es fortalecer tus habilidades en lógica de programación. Aquí deberás desarrollar la lógica para resolver el problema.
+let amigos = [];
+let listaAmigos = document.getElementById('listaAmigos');
+let resultado = document.getElementById('resultado');
+let resultadosSorteo = [];
+let indiceResultado = 0; 
 
-let amigo = [];
+function agregarAmigo() {
+    let amigoInput = document.getElementById('amigo');
+    let amigo = amigoInput.value.trim();
 
-function agregarAmigo(){     
-let nombreAmigo = document.getElementById("nombreAmigo").ariaValueMax;
-
-// validar la entrada
-    if(nombreAmigo ===""){
-        alert("Por favor, ingrese un nombre");
+    if (amigo === '') {
+        alert('Por favor, ingresa un nombre para añadir a la lista.');
         return;
-
     }
-// Actualizar el array de amigo
-    amigo.push(nombreAmigo);
 
-// Limpia el cammpo de entrada
-    document.getElementById("nombreAmigo").ariaValueMax ="";
-
-//Mostrar lista de amigo actualizada
-    console.log(amigo);
-
-//Obtener el elemento
-    let listaAmigo = document.getElementById("listaAmigo");
+    if (amigos.includes(amigo)) {
+        alert('Este nombre ya ha sido agregado.');
+        amigoInput.value = '';
+        return;
+    }
     
-//Limpiar la lista 
-    listaAmigo.innerHTML ="";
+    amigos.push(amigo);
+    amigoInput.value = '';
+    actualizarListaAmigos();
+}
 
-// interar sobre el arreglo
-    for(let i = 0; i< amigo.length; i++){
-
-        listaAmigo-innerHTML += `<li>${amigo[i]}</li>`;
+function actualizarListaAmigos() {
+    listaAmigos.innerHTML = '';
+    amigos.forEach(amigo => {
+        let li = document.createElement('li');
+        li.textContent = amigo;
+        listaAmigos.appendChild(li);
+    });
+}
+function sortearAmigo() {
+    if (amigos.length < 2) {
+        alert('Necesitas al menos 2 personas para poder sortear un amigo secreto.');
+        return;
     }
+
+
+    if (resultadosSorteo.length === 0) {
+        let sorteo = shuffle(amigos.slice());
+        for (let i = 0; i < amigos.length; i++) {
+            resultadosSorteo.push(`${amigos[i]} --> ${sorteo[i]}`);
+        }
+        
+        const botonSortear = document.querySelector('.button-draw');
+        botonSortear.textContent = 'Ver siguiente resultado';
+    }
+
+
+    if (indiceResultado < resultadosSorteo.length) {
+        resultado.innerHTML = resultadosSorteo[indiceResultado];
+        indiceResultado++;
+    } else {
+        alert('Ya se han mostrado todos los resultados del sorteo.');
+        const botonSortear = document.querySelector('.button-draw');
+        botonSortear.textContent = 'Reiniciar sorteo';
+        botonSortear.style.backgroundColor = 'red';
+        botonSortear.setAttribute('onclick', 'reiniciarSorteo()');
+    }
+}
+
+function reiniciarSorteo() {
+    amigos = [];
+    listaAmigos.innerHTML = '';
+    resultado.innerHTML = '';
+
+    const botonSortear = document.querySelector('.button-draw');
+    botonSortear.textContent = 'Sortear amigo';
+    botonSortear.setAttribute('onclick', 'sortearAmigo()');
+    botonSortear.style.backgroundColor = '';
+}
+
+function shuffle(array) {
+    let currentIndex = array.length, randomIndex;
+    
+    while (currentIndex !== 0) {
+        randomIndex = Math.floor(Math.random() * currentIndex);
+        currentIndex--;
+        [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+    }
+    return array;
 }
